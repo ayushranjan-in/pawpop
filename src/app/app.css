@@ -26,11 +26,28 @@
 /* The owner's phone */
 .phone { max-width: 400px; margin: 0 auto; border-radius: 42px; padding: 12px; background: #1e1814; box-shadow: 0 30px 60px rgba(35, 28, 22, 0.28); }
 .phone-screen { position: relative; height: min(820px, calc(100dvh - 140px)); min-height: 560px; display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; background: var(--cream); }
+/* On a phone the owner app fills the screen under the demo bar, whatever the bar's height: the page is a column of
+   the bar and the stage, and the phone frame takes all the height that is left. The bar's two button rows scroll
+   sideways instead of wrapping. */
 @media (max-width: 480px) {
-  .system-stage.stage-owner { padding: 0; }
-  .phone { max-width: none; border-radius: 0; padding: 0; box-shadow: none; }
-  .phone-screen { height: calc(100dvh - 92px); border-radius: 0; min-height: 0; }
+  .demo-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; padding: 6px 10px; }
+  .demo-tag { font-size: 11px; }
+  .demo-views, .demo-clock { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .demo-bar button { flex: none; white-space: nowrap; padding: 4px 10px; font-size: 12px; }
+  .system.view-owner { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .system.view-owner .demo-bar { position: static; }
+  .system.view-owner .system-stage { flex: 1; min-height: 0; padding: 0; }
+  .system.view-owner .phone { height: 100%; max-width: none; border-radius: 0; padding: 0; box-shadow: none; }
+  .system.view-owner .phone-screen { height: 100%; min-height: 0; border-radius: 0; }
+  .system.view-owner .system-foot { display: none; }
+  .st-plan input { width: 62px; }
+  .st-plan td, .st-plan th { padding: 6px 4px; }
+  .st-tally { padding: 10px 14px; }
+  .st-tally-total { font-size: 30px; }
+  .st-tally-month { font-size: 16px; }
 }
+.demo-now { white-space: nowrap; }
+.st-plan-wrap { overflow-x: auto; }
 .o-top { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--oat); background: var(--cream); }
 .o-icon { width: 30px; height: 30px; border-radius: 9px; }
 .o-brand { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 20px; color: var(--cocoa); }
@@ -128,8 +145,9 @@
 .st-head h1 { margin: 4px 0 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px; color: var(--cocoa); }
 .st-picker { padding: 9px 12px; border-radius: 12px; border: 1.5px solid var(--oat); background: #fff; font-size: 15px; max-width: 100%; }
 .st-fee { margin: 0 0 12px; max-width: 520px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.st-cols { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 16px; align-items: start; }
-@media (max-width: 760px) { .st-cols { grid-template-columns: 1fr; } }
+.st-cols { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.st-cols > *, .st-list > *, .st-detail > * { min-width: 0; }
+@media (max-width: 760px) { .st-cols { grid-template-columns: minmax(0, 1fr); } }
 .st-list, .st-detail { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: #fff; border: 1px solid var(--oat); }
 .st-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--oat); background: var(--cream); font-size: 14px; }
 .st-row.is-on { border-color: var(--cocoa); box-shadow: 0 0 0 2px var(--cocoa) inset; }

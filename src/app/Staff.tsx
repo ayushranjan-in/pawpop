@@ -135,6 +135,7 @@ function FirstSniffVisit({ db, b, p }: { db: Db; b: Booking; p: PopUp }) {
         ))}
       </div>
       <Kicker>The first-year plan, made with {o?.first}</Kicker>
+      <div className="st-plan-wrap">
       <table className="st-plan">
         <thead><tr><th>Cost</th><th>When</th><th>Amount</th><th>A year</th><th /></tr></thead>
         <tbody>
@@ -149,6 +150,7 @@ function FirstSniffVisit({ db, b, p }: { db: Db; b: Booking; p: PopUp }) {
           ))}
         </tbody>
       </table>
+      </div>
       <div className="st-tally" aria-live="polite">
         <span className="st-tally-label">{dog?.name}'s first year</span>
         <span className="st-tally-total">{money(planYearTotal(items))}</span>

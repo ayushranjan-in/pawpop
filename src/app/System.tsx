@@ -47,7 +47,7 @@ export function System() {
     window.location.hash = v === 'owner' ? '/app/owner/home' : `/app/${v}`
   }
   return (
-    <div className="system">
+    <div className={`system view-${route.view}`}>
       <div className="demo-bar" role="toolbar" aria-label="Demo controls">
         <span className="demo-tag">Development build · example data</span>
         <div className="demo-views">
