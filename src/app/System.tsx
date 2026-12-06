@@ -50,6 +50,7 @@ export function System() {
     <div className={`system view-${route.view}`}>
       <div className="demo-bar" role="toolbar" aria-label="Demo controls">
         <span className="demo-tag">Development build · example data</span>
+        <a className="demo-game" href="#/play">Play the game ›</a>
         <div className="demo-views">
           {VIEWS.map((v) => (
             <button key={v.id} className={route.view === v.id ? 'is-on' : ''} onClick={() => switchTo(v.id)} title={v.who}>{v.label}</button>

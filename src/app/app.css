@@ -47,6 +47,8 @@
   .st-tally-month { font-size: 16px; }
 }
 .demo-now { white-space: nowrap; }
+.demo-game { padding: 5px 12px; border-radius: 99px; background: var(--cream); color: var(--cocoa); font-weight: 700; text-decoration: none; white-space: nowrap; }
+@media (max-width: 480px) { .demo-game { align-self: flex-start; padding: 4px 10px; font-size: 12px; } }
 .st-plan-wrap { overflow-x: auto; }
 .o-top { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--oat); background: var(--cream); }
 .o-icon { width: 30px; height: 30px; border-radius: 9px; }

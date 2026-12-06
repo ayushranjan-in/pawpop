@@ -59,6 +59,7 @@ const view = async (p, label) => {
 await page.goto(base)
 await expect(page.locator('.demo-bar'), 'the plain address does not open the PawPop system')
 if (await page.getByText(/Maya|Miso/).count()) fail('the plain address still shows Maya or Miso')
+await expect(page.locator('a.demo-game[href="#/play"]'), 'the system has no visible way into the game')
 
 // A clean start: no saved data in this browser.
 await page.goto(base + '#/app/owner/home')
