@@ -3,6 +3,8 @@ import { EMPTY_OWNER, EMPTY_PET, type Booking, type Owner, type Pet } from './da
 import { Book } from './pages/Book'
 import { Account, type AccountTab } from './pages/Account'
 import { Presenter } from './present/Presenter'
+import { Game } from './game/Game'
+import { System } from './app/System'
 
 // The site is the app an owner keeps: it opens on the pet's page (the sample
 // member, Maya and Miso), and "New pet" books the First Sniff where a plan is made.
@@ -34,7 +36,24 @@ export type AppState = {
   setBooking: (booking: Booking | null) => void
 }
 
+/** The PawPop game (src/game/) owns every address under #/play; the PawPop system (src/app/) every address under
+ * #/app. Each fills the whole screen. Other addresses still open the earlier site until the owner rules on it. */
+type Area = 'game' | 'system' | 'site'
+const readArea = (): Area => (window.location.hash.startsWith('#/play') ? 'game' : window.location.hash.startsWith('#/app') ? 'system' : 'site')
+
 export function App() {
+  const [area, setArea] = useState<Area>(readArea)
+  useEffect(() => {
+    const onHash = () => setArea(readArea())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  if (area === 'game') return <Game />
+  if (area === 'system') return <System />
+  return <Site />
+}
+
+function Site() {
   const [route, setRoute] = useState<Route>(readRoute)
   const [pet, setPet] = useState<Pet>(EMPTY_PET)
   const [owner, setOwner] = useState<Owner>(EMPTY_OWNER)
