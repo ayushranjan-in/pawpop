@@ -9,7 +9,7 @@ A Columbia "User Centric Design and Innovation" semester project about dogs and 
 
 ## Stack
 
-Vite 8, React 19, three.js, React Three Fiber, drei, TypeScript 7. `npm run dev` serves the site; `npm run build` typechecks and bundles; `npm run snapshot` takes screenshots through Brave with playwright-core.
+Vite 8, React 19, three.js, React Three Fiber, drei, TypeScript 7. `npm run dev` serves the site; `npm run build` typechecks and bundles; `npm run snapshot` plays the game (`#/play`) and walks every role of the PawPop system (every other address) through Brave with playwright-core, against the dev server on 5173 (pass another base URL to each script to test elsewhere).
 
 ## PORTS
 

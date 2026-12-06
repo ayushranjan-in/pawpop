@@ -55,6 +55,11 @@ const view = async (p, label) => {
   await p.waitForTimeout(200)
 }
 
+// The plain address opens the system (the earlier Maya-and-Miso site is retired).
+await page.goto(base)
+await expect(page.locator('.demo-bar'), 'the plain address does not open the PawPop system')
+if (await page.getByText(/Maya|Miso/).count()) fail('the plain address still shows Maya or Miso')
+
 // A clean start: no saved data in this browser.
 await page.goto(base + '#/app/owner/home')
 await page.evaluate(() => localStorage.clear())
