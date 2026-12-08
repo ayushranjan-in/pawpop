@@ -454,9 +454,17 @@ function SearchResults() {
   )
 }
 
+/** An option's label as the player saw it: "Ask" says whom you would be asking. */
+const optionLabel = (o: Option, state: GameState) =>
+  o.ask ? `${fill(o.label, state.name)} ${state.people.length ? 'your people' : 'the internet'}` : fill(o.label, state.name)
+
 function ChoiceStep({ step, state, onNext }: StepProps & { step: Extract<Step, { kind: 'choice' }> }) {
-  const [picked, setPicked] = useState<Option | null>(null)
+  const [picked, setPickedRaw] = useState<Option | null>(null)
+  // A look at where another option leads. It changes nothing: the story goes on with the option picked.
+  const [peek, setPeek] = useState<Option | null>(null)
+  const setPicked = (o: Option | null) => { setPickedRaw(o); setPeek(null) }
   const after = useMemo(() => (picked ? apply(state, picked.effects) : state), [picked, state])
+  const others = picked && !picked.retry ? step.options.filter((o) => o !== picked && !(o.needsPeople && state.people.length === 0)) : []
   return (
     <div className="step">
       {step.time && <p className="step-time">{step.time}</p>}
@@ -484,6 +492,24 @@ function ChoiceStep({ step, state, onNext }: StepProps & { step: Extract<Step, {
           {picked.answers && <SearchResults />}
           <Said who={picked.who} text={picked.result} name={state.name} />
           <Delta before={state} after={after} />
+          {others.length > 0 && (
+            <div className="what-if">
+              <p className="what-if-label">What if you had chosen</p>
+              <div className="what-if-options">
+                {others.map((o) => (
+                  <button key={o.label} className={`what-if-btn ${peek === o ? 'is-on' : ''}`} onClick={() => setPeek(peek === o ? null : o)}>
+                    {optionLabel(o, state)}
+                  </button>
+                ))}
+              </div>
+              {peek && (
+                <div className="what-if-result">
+                  <Said who={peek.who} text={peek.result} name={state.name} />
+                  <Delta before={state} after={apply(state, peek.effects)} />
+                </div>
+              )}
+            </div>
+          )}
           {picked.retry ? (
             <button className="g-btn" onClick={() => setPicked(null)}>Choose again</button>
           ) : (

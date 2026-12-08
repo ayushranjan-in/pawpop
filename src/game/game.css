@@ -156,6 +156,12 @@
 .option-ask { border-color: var(--cocoa); }
 .ask-icon { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--cocoa); color: #fff; display: flex; align-items: center; justify-content: center; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 19px; }
 .picked { margin: 14px 0 0; font-weight: 700; color: var(--cocoa); }
+.what-if { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--oat); }
+.what-if-label { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.what-if-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.what-if-btn { padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--oat); background: transparent; font-size: 15px; font-weight: 600; color: var(--ink); }
+.what-if-btn.is-on { border-color: var(--cocoa); background: #fff; }
+.what-if-result { opacity: 0.85; }
 .said { margin-top: 12px; padding: 14px 16px; border-radius: 6px 20px 20px 20px; background: #fff; border: 1px solid var(--oat); color: var(--ink); }
 .said p { margin: 0; font-size: 17px; line-height: 1.45; }
 .said-who { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cocoa); margin-bottom: 4px; }

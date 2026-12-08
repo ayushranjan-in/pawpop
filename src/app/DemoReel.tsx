@@ -24,7 +24,7 @@ const BEATS: Beat[] = [
   {
     role: 'New owner',
     caption: 'Alex adopts Biscuit and books a free First Sniff at Saturday\'s pop-up.',
-    ms: 5000,
+    ms: 8000,
     scene: (
       <Phone>
         <div className="reel-card reel-card-brand reel-in"><small>First Sniff is free</small><b>27 days left in Biscuit's free window</b></div>
@@ -36,7 +36,7 @@ const BEATS: Beat[] = [
   {
     role: 'Vet tech',
     caption: 'At the pop-up, Ana checks Biscuit in, does the shots, the chip and the license, and builds the year\'s plan.',
-    ms: 5500,
+    ms: 9000,
     scene: (
       <Panel title="Ana R. · First Sniff · Biscuit">
         <div className="reel-checks">
@@ -51,7 +51,7 @@ const BEATS: Beat[] = [
   {
     role: 'New owner',
     caption: 'The plan lands on Alex\'s phone: every known cost of the first year, before any of them arrives.',
-    ms: 5000,
+    ms: 8000,
     scene: (
       <Phone>
         <div className="reel-card reel-card-brand reel-in"><small>Made with Ana R.</small><b className="reel-big">$2,185</b><span>for the year, about $182 a month</span></div>
@@ -67,7 +67,7 @@ const BEATS: Beat[] = [
   {
     role: 'New owner',
     caption: 'A week before each cost, a text arrives. Nothing comes as a surprise.',
-    ms: 4500,
+    ms: 7500,
     scene: (
       <Phone>
         <div className="reel-sms reel-drop"><small>PawPop · now</small>Heads-up: Biscuit's booster is on Jan 2. $30, already in your plan.</div>
@@ -77,7 +77,7 @@ const BEATS: Beat[] = [
   {
     role: 'New owner',
     caption: '9 p.m.: Biscuit swallows a battery. Alex sends the clinic\'s estimate for a second look, with Biscuit\'s record.',
-    ms: 5500,
+    ms: 9000,
     scene: (
       <Phone>
         <div className="reel-list reel-in">
@@ -93,7 +93,7 @@ const BEATS: Beat[] = [
   {
     role: 'Independent vet',
     caption: 'Dr. Lee, paid the same whatever Alex chooses, checks the estimate against the record. The vet who examined Biscuit decides.',
-    ms: 6000,
+    ms: 9500,
     scene: (
       <Panel title="Dr. Lee · second look · Biscuit">
         <div className="reel-two">
@@ -107,7 +107,7 @@ const BEATS: Beat[] = [
   {
     role: 'Pop-up host',
     caption: 'The PawPop team runs each pop-up: who is coming, and the labeled partner tables.',
-    ms: 5000,
+    ms: 8000,
     scene: (
       <Panel title="Sat, Dec 12 · ACC Manhattan">
         <div className="reel-two">
@@ -120,7 +120,7 @@ const BEATS: Beat[] = [
   {
     role: 'Partner',
     caption: 'Partners pay for a table, never for a recommendation, and see an owner only when the owner asks for a quote.',
-    ms: 5500,
+    ms: 9000,
     scene: (
       <Panel title="Steady Paw Insurance (example) · partner table">
         <div className="reel-two">
