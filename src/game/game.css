@@ -35,7 +35,7 @@
 
 /* Part 1: the year on your own, in muted grey. */
 .game-frame.is-alone { background: #f1efec; --cocoa: #5f5b57; --blush: #b9b4ae; --blush-soft: #e4e1dd; --oat: #dad6d1; }
-.game-frame.is-alone .chapter-photo img, .game-frame.is-alone .stop-disc img { filter: grayscale(1) contrast(0.95) brightness(1.02); }
+.game-frame.is-alone .chapter-photo img, .game-frame.is-alone .chapter-photo video, .game-frame.is-alone .stop-disc img { filter: grayscale(1) contrast(0.95) brightness(1.02); }
 
 .g-h1 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 27px; color: var(--cocoa); margin: 6px 0 0; line-height: 1.15; }
 .g-h3 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; margin: 22px 0 8px; }
@@ -127,7 +127,7 @@
 /* Scenes */
 .chapter { padding-bottom: 40px; }
 .chapter-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-.chapter-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chapter-photo img, .chapter-photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chapter-tag { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px; border-radius: 99px; background: rgba(253, 243, 230, 0.95); font-family: Fredoka, sans-serif; font-weight: 600; font-size: 15px; color: var(--cocoa); }
 .chapter.is-dark { background: #2b221c; color: #f5ebe0; min-height: 100vh; min-height: 100dvh; }
 .chapter.is-dark .hud { background: rgba(43, 34, 28, 0.95); border-color: #4a3b31; }

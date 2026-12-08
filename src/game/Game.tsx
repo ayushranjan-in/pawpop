@@ -372,7 +372,9 @@ function SceneView({ scene, state: initial, onDone }: { scene: Scene; state: Gam
         </div>
       ) : (
         <div className="chapter-photo">
-          <img src={IMG(scene.photo ?? '')} alt="" />
+          {scene.video
+            ? <video src={IMG(scene.video)} poster={IMG(scene.photo ?? '')} autoPlay muted loop playsInline aria-hidden="true" />
+            : <img src={IMG(scene.photo ?? '')} alt="" />}
           <span className="chapter-tag">{scene.title}</span>
         </div>
       )}

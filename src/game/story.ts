@@ -71,6 +71,8 @@ export type Scene = {
   /** Where the scene sits in the year, in months from adoption day, for the waveline at the end. */
   x: number
   photo?: string
+  /** A short silent clip that loops in place of the photo; the photo stays as its poster and on the path map. */
+  video?: string
   panel?: Panel
   onlyIf?: 'unvaccinated'
   steps: Step[]
@@ -121,6 +123,7 @@ export const SCENES: Scene[] = [
     title: 'Adoption day',
     x: 0,
     photo: 'scene-1.jpg',
+    video: 'walk-home.mp4',
     steps: [
       {
         kind: 'scene',
@@ -209,6 +212,7 @@ export const SCENES: Scene[] = [
     title: 'The battery night',
     x: 3.5,
     photo: 'battery-night.jpg',
+    video: 'battery-night.mp4',
     panel: { big: '9:04 p.m.', small: 'At home', dark: true },
     steps: [
       { kind: 'scene', time: 'Tue, Mar 3 · 9:04 p.m.', text: BATTERY_NIGHT, effects: { calm: -25 }, mark: 3.3, button: 'What do you do?' },
@@ -270,6 +274,7 @@ export const SCENES: Scene[] = [
     title: 'Adoption day',
     x: 0,
     photo: 'scene-1.jpg',
+    video: 'adoption-counter.mp4',
     steps: [
       {
         kind: 'choice',
@@ -297,6 +302,7 @@ export const SCENES: Scene[] = [
     title: 'The pop-up',
     x: 0.45,
     photo: 'scene-2.jpg',
+    video: 'popup-play-pen.mp4',
     steps: [
       {
         kind: 'choice',
@@ -330,6 +336,7 @@ export const SCENES: Scene[] = [
     title: 'First Sniff',
     x: 0.5,
     photo: 'scene-3.jpg',
+    video: 'first-sniff.mp4',
     steps: [
       {
         kind: 'scene',
@@ -355,6 +362,7 @@ export const SCENES: Scene[] = [
     title: 'Through the year',
     x: 2,
     photo: 'scene-4.jpg',
+    video: 'reminder-text.mp4',
     steps: [
       {
         kind: 'scene',
@@ -399,6 +407,7 @@ export const SCENES: Scene[] = [
     title: 'The battery night',
     x: 3.5,
     photo: 'battery-night.jpg',
+    video: 'battery-night.mp4',
     panel: { big: '9:04 p.m.', small: 'At home', dark: true },
     steps: [
       // The same night still hurts with PawPop; the dip is shallower, not gone.
@@ -427,6 +436,7 @@ export const SCENES: Scene[] = [
     title: 'Birthday Sniff',
     x: 12,
     photo: 'scene-6.jpg',
+    video: 'birthday-sniff.mp4',
     steps: [
       {
         kind: 'scene',

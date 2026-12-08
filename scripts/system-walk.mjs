@@ -61,16 +61,20 @@ await expect(page.locator('.demo-bar'), 'the plain address does not open the Paw
 if (await page.getByText(/Maya|Miso/).count()) fail('the plain address still shows Maya or Miso')
 await expect(page.locator('a.demo-game[href="#/play"]'), 'the system has no visible way into the game')
 
-// Demo mode is on by default: the loop reaches Ana's console with its live total and Dr. Lee's second look.
-await expect(page.locator('.demo-caption'), 'demo mode is not playing on a first visit')
-await expect(page.locator('.demo-role', { hasText: 'Vet tech' }), 'the demo never reaches the vet tech')
-await expect(page.locator('.st-tally-total'), "the demo does not show Ana's plan total")
-await shot(page, 'demo-vettech')
-await page.locator('.demo-role', { hasText: 'Independent vet' }).waitFor({ timeout: 15000 })
-await expect(page.locator('.st-record'), "the demo does not show the dog's record to Dr. Lee")
-await shot(page, 'demo-vet')
+// Demo mode is on by default: the reel shows one scene per person; the presenter's next key steps through them.
+await expect(page.locator('.reel-caption'), 'the demo reel is not playing on a first visit')
+await shot(page, 'reel-owner')
+await page.keyboard.press('ArrowRight')
+await expect(page.locator('.reel-role', { hasText: 'Vet tech' }), 'the reel does not step to the vet tech')
+await page.waitForTimeout(3200)
+await shot(page, 'reel-vettech')
+for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowRight')
+await expect(page.locator('.reel-role', { hasText: 'Independent vet' }), 'the reel does not reach the independent vet')
+await page.waitForTimeout(2000)
+await shot(page, 'reel-vet')
+if (await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 4)) fail('a reel scene needs scrolling on a laptop screen')
 await page.locator('.demo-toggle').click()
-await expect(page.getByText("I'm thinking about getting a dog"), 'turning the demo off does not reset to the join screen')
+await expect(page.getByText("I'm thinking about getting a dog"), 'turning the demo off does not open the full app')
 
 // A clean start: no saved data in this browser, demo mode off.
 await page.goto(base + '#/app/owner/home')
