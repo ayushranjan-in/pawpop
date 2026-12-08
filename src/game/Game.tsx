@@ -649,7 +649,7 @@ function End({ state }: { state: GameState }) {
         <p>Most owners guess a dog costs about $8,000 over its life. It really costs <b>$22,000 to $61,000</b>.</p>
       </div>
       <p className="promise">In your dog's first year, you always have someone to ask.</p>
-      <p className="brand-line">Meet your dog's people before you need them.</p>
+      <p className="brand-line">New puppy? Meet your people.</p>
       <p className="look-up">When you reach this screen, look up at the team.</p>
       <button className="g-btn g-btn-ghost" onClick={() => go('')}>Play again</button>
     </div>

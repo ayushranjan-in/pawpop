@@ -110,7 +110,7 @@ function Join() {
     return (
       <div className="o-join">
         <img src={IMG('logo.png')} alt="PawPop" className="o-join-logo" />
-        <h1>Meet your dog's people before you need them.</h1>
+        <h1>New puppy? Meet your people.</h1>
         <p>PawPop is a monthly pop-up for new dog owners in New York. Your dog gets a free First Sniff with a licensed vet tech, you leave with a plan for the first year, and you meet owners nearby you can ask.</p>
         <button className="o-btn o-btn-main" onClick={() => { setStatus('new-owner'); setStep('you') }}>I just adopted a dog</button>
         <button className="o-btn" onClick={() => { setStatus('thinking'); setStep('you') }}>I'm thinking about getting a dog</button>
