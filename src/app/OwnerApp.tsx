@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  BATTERY_EXAMPLE,
   PRICE_WORDS,
   addDays,
   adoptNow,
@@ -462,26 +463,6 @@ function YouTab({ db, dog }: { db: Db; dog: Dog | null }) {
 // ---------- second look ----------
 type SecondLookForm = { clinic: string; problem: string; findings: string; files: string[]; options: Option[]; note: string; sample?: Answer }
 const BLANK: SecondLookForm = { clinic: '', problem: '', findings: '', files: [], options: [{ id: 'A', what: '', price: 0, note: '' }, { id: 'B', what: '', price: 0, note: '' }], note: '' }
-/** The battery night from the board and the game, as an example request with its own example reply. */
-const BATTERY_EXAMPLE: SecondLookForm = {
-  clinic: 'Partner clinic, Amsterdam Ave',
-  problem: 'Swallowed a battery from the TV remote about 40 minutes ago.',
-  findings: 'X-ray: one coin battery, about 20 mm, still in the stomach. Bright and alert, no vomiting so far.',
-  files: ['Abdominal X-ray, 2 views', "Tonight's exam notes"],
-  options: [
-    { id: 'A', what: 'Remove it with a scope', price: 1400, note: 'No surgery, home tonight' },
-    { id: 'B', what: 'Surgery, one night', price: 2900, note: "If the scope can't reach it" },
-    { id: 'C', what: 'Fluids, X-ray again in 12 hours', price: 450, note: 'Only if it can pass safely' },
-  ],
-  note: 'Is the scope the right first step, or can we wait?',
-  sample: {
-    fits: 'fits',
-    prices: 'normal',
-    firstStep: 'A',
-    questions: ["If the scope can't reach it, do you go straight to surgery tonight?", 'Will you check the stomach lining once the battery is out?'],
-    text: "The battery is still in the stomach, where a scope can reach it, and surgery only makes sense if the scope fails. A battery can burn the stomach lining, so waiting isn't safe.",
-  },
-}
 
 function SecondLookTab({ db, dog }: { db: Db; dog: Dog | null }) {
   const mine = db.secondLooks.filter((s) => s.ownerId === 'o-you').slice().reverse()

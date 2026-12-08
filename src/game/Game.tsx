@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ALONE,
   CUSHION_SAVED,
-  LIFETIME_GUESSES,
   PEOPLE,
-  PLAN,
   SCENES,
   SECOND_LOOK,
   TEN_ANSWERS,
@@ -22,7 +20,7 @@ import {
 import './game.css'
 
 // The PawPop game: the same dog's first year, lived twice, in about three and a half minutes.
-// Addresses: #/play (splash), #/play/start (the guess and the puppy's name), #/play/alone and #/play/pawpop (each
+// Addresses: #/play (splash), #/play/start (the puppy's name), #/play/alone and #/play/pawpop (each
 // part's path), #/play/<scene id>, #/play/rewind, #/play/end. A screen opened straight from its address starts from
 // the state a typical player would have by then, so a presenter can jump to any moment.
 // No score, no points, no collectible rewards: the course textbook warns that "gamification" harms people
@@ -33,7 +31,6 @@ type PartSummary = { surprise: number; people: number; low: number; vaccinated: 
 
 type GameState = {
   name: string
-  guess: string | null
   part: Part
   calm: number
   spent: number
@@ -52,7 +49,6 @@ type GameState = {
 const START_CALM = 70
 const START: GameState = {
   name: 'Biscuit',
-  guess: null,
   part: 'alone',
   calm: START_CALM,
   spent: 0,
@@ -110,7 +106,6 @@ function rewind(s: GameState): GameState {
   return {
     ...START,
     name: s.name,
-    guess: s.guess,
     part: 'pawpop',
     wave: s.wave,
     aloneVaccinatedLate: s.aloneVaccinatedLate,
@@ -138,7 +133,7 @@ function finishScene(scene: Scene, s: GameState): GameState {
 
 /** Plays up to `target` with the first open choice everywhere, for addresses opened directly. */
 function replayTo(target: string): GameState {
-  let s: GameState = { ...START, guess: LIFETIME_GUESSES[1] }
+  let s: GameState = { ...START }
   for (const scene of SCENES) {
     if (scene.id === target) return s
     if (scene.part === 'pawpop' && s.part === 'alone') {
@@ -223,8 +218,8 @@ export function Game() {
     }
   }, [])
 
-  const begin = (name: string, guess: string) => {
-    setState({ ...START, name, guess })
+  const begin = (name: string) => {
+    setState({ ...START, name })
     setStarted(true)
     go('alone')
   }
@@ -271,7 +266,7 @@ function Splash() {
   )
 }
 
-function Start({ onBegin }: { onBegin: (name: string, guess: string) => void }) {
+function Start({ onBegin }: { onBegin: (name: string) => void }) {
   const [name, setName] = useState<string>(NAMES[0])
   return (
     <div className="start">
@@ -283,16 +278,7 @@ function Start({ onBegin }: { onBegin: (name: string, guess: string) => void }) 
           <button key={n} className={`chip ${n === name ? 'is-on' : ''}`} onClick={() => setName(n)}>{n}</button>
         ))}
       </div>
-      <p className="g-label">Quick guess: what will {name} cost over a whole life?</p>
-      <div className="doors">
-        {LIFETIME_GUESSES.map((g) => (
-          <button key={g} className="door" onClick={() => onBegin(name, g)}>
-            {g}
-            <span aria-hidden="true">›</span>
-          </button>
-        ))}
-      </div>
-      <p className="start-note">We'll tell you at the end.</p>
+      <button className="g-btn g-btn-main" onClick={() => onBegin(name)}>Start {name}'s year</button>
     </div>
   )
 }
@@ -380,8 +366,8 @@ function SceneView({ scene, state: initial, onDone }: { scene: Scene; state: Gam
       <Hud state={state} part={scene.part} />
       {panel ? (
         <div className={`chapter-night ${dark ? '' : 'is-day'}`}>
-          <span className="night-clock">{panel.big}</span>
-          <span className="night-where">{panel.small}</span>
+          <span className="night-clock">{fill(panel.big, state.name)}</span>
+          <span className="night-where">{fill(panel.small, state.name)}</span>
           <span className="chapter-tag">{scene.title}</span>
         </div>
       ) : (
@@ -429,12 +415,20 @@ function StepView(props: StepProps) {
   if (step.kind === 'scene') return <SceneStep {...props} step={step} />
   if (step.kind === 'choice') return <ChoiceStep {...props} step={step} />
   if (step.kind === 'shop') return <ShopStep {...props} step={step} />
-  if (step.kind === 'plan') return <PlanStep {...props} />
   return <VetStep {...props} />
 }
 
 function SceneStep({ step, state, onNext }: StepProps & { step: Extract<Step, { kind: 'scene' }> }) {
   const after = useMemo(() => apply(state, step.effects), [state, step])
+  // A scene with `auto` moves on by itself, so a presenter never clicks through a moment that needs no choice.
+  // The latest onNext and state are read from a ref, so a parent re-render never restarts the timer.
+  const latest = useRef({ onNext, after })
+  latest.current = { onNext, after }
+  useEffect(() => {
+    if (!step.auto) return
+    const timer = window.setTimeout(() => latest.current.onNext(latest.current.after), step.auto)
+    return () => window.clearTimeout(timer)
+  }, [step])
   return (
     <div className="step">
       {step.time && <p className="step-time">{step.time}</p>}
@@ -442,6 +436,7 @@ function SceneStep({ step, state, onNext }: StepProps & { step: Extract<Step, { 
       {step.quote && <Said who={step.who} text={step.quote} name={state.name} />}
       {step.effects?.stamp && <Stamp id={step.effects.stamp} />}
       <Delta before={state} after={after} />
+      {step.auto && <span className="auto-bar" style={{ animationDuration: `${step.auto}ms` }} aria-hidden="true" />}
       <button className="g-btn g-btn-main" onClick={() => onNext(after)}>{fill(step.button ?? 'Continue', state.name)}</button>
     </div>
   )
@@ -498,57 +493,35 @@ function ChoiceStep({ step, state, onNext }: StepProps & { step: Extract<Step, {
   )
 }
 
+/** Every item is paid with one button: the list shows what the money went on, and one tap pays it all. */
 function ShopStep({ step, state, onNext }: StepProps & { step: Extract<Step, { kind: 'shop' }> }) {
-  const [paid, setPaid] = useState<string[]>([])
-  const [s, setS] = useState(state)
-  const all = paid.length === step.items.length
-  const pay = (label: string, cost: number) => {
-    if (paid.includes(label)) return
-    setPaid([...paid, label])
-    setS((cur) => apply(cur, { spend: cost, surprise: step.surprise, calm: step.surprise ? -3 : 0 }))
-  }
-  const final = all ? apply(s, step.afterEffects) : s
+  const [paid, setPaid] = useState(false)
+  const total = step.items.reduce((sum, it) => sum + it.cost, 0)
+  const final = useMemo(() => {
+    let s = state
+    for (const it of step.items) s = apply(s, { spend: it.cost, surprise: step.surprise, calm: step.surprise ? -3 : 0 })
+    return apply(s, step.afterEffects)
+  }, [state, step])
   return (
     <div className="step">
       <p className="step-text">{fill(step.text, state.name)}</p>
       <div className="shop">
-        {step.items.map((it) => {
-          const done = paid.includes(it.label)
-          return (
-            <div key={it.label} className={`shop-row ${done ? 'is-paid' : ''}`}>
-              {it.text && <p className="sms"><span className="sms-from">PawPop</span>{fill(it.text, state.name)}</p>}
-              <button className="shop-item" onClick={() => pay(it.label, it.cost)} disabled={done}>
-                <span>{it.label}</span>
-                <b>{done ? `Paid ${money(it.cost)}` : money(it.cost)}</b>
-              </button>
-            </div>
-          )
-        })}
+        {step.items.map((it) => (
+          <div key={it.label} className={`shop-row ${paid ? 'is-paid' : ''}`}>
+            {it.text && <p className="sms"><span className="sms-from">PawPop</span>{fill(it.text, state.name)}</p>}
+            <div className="shop-item"><span>{it.label}</span><b>{paid ? `Paid ${money(it.cost)}` : money(it.cost)}</b></div>
+          </div>
+        ))}
       </div>
-      {all && (
+      {!paid ? (
+        <button className="g-btn g-btn-main" onClick={() => setPaid(true)}>{step.all} · {money(total)}</button>
+      ) : (
         <>
           <Said text={step.after} name={state.name} />
           <Delta before={state} after={final} />
           <button className="g-btn g-btn-main" onClick={() => onNext(final)}>Continue</button>
         </>
       )}
-    </div>
-  )
-}
-
-function PlanStep({ state, onNext }: StepProps) {
-  return (
-    <div className="step">
-      <p className="step-text">Ana hands you {state.name}'s first year on one page.</p>
-      <div className="plan">
-        <p className="plan-head">{state.name}'s first year</p>
-        <p className="plan-total">{money(PLAN.yearTotal)}<small>about {money(PLAN.monthly)} a month</small></p>
-        <ul>
-          {PLAN.lines.map((l) => <li key={l.item}><span>{l.item}</span><b>{l.cost}</b></li>)}
-        </ul>
-        <p className="plan-note">Over a lifetime, a dog costs $22,000 to $61,000. Now you know the first year.</p>
-      </div>
-      <button className="g-btn g-btn-main" onClick={() => onNext(state)}>Continue</button>
     </div>
   )
 }
@@ -671,8 +644,7 @@ function End({ state }: { state: GameState }) {
         {people.map((p) => <li key={p.id}><b>{p.name}</b><span>{p.note}</span></li>)}
       </ul>
       <div className="reveal">
-        <p>You guessed <b>{state.guess ?? 'nothing'}</b>.</p>
-        <p>Most owners guess about $8,000. A dog really costs <b>$22,000 to $61,000</b> over its life.</p>
+        <p>Most owners guess a dog costs about $8,000 over its life. It really costs <b>$22,000 to $61,000</b>.</p>
       </div>
       <p className="promise">In your dog's first year, you always have someone to ask.</p>
       <p className="brand-line">Meet your dog's people before you need them.</p>

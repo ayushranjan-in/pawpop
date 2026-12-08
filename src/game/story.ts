@@ -49,17 +49,18 @@ export type Option = {
 
 export type ShopItem = { label: string; cost: number; text?: string }
 
-/** A picture-less header for moments with no fitting photo: a big time or place over a small line. */
+/** A picture-less header for moments with no fitting photo: a big time or place over a small line ({name} allowed). */
 export type Panel = { big: string; small: string; dark?: boolean }
 
 type StepBase = { panel?: Panel; onlyIf?: 'aloneUnvaccinated'; mark?: number }
 
 export type Step = StepBase &
   (
-    | { kind: 'scene'; time?: string; text: string; who?: string; quote?: string; effects?: Effects; button?: string }
+    /** `auto`: the scene moves on by itself after this many milliseconds (tapping the button skips the wait). */
+    | { kind: 'scene'; time?: string; text: string; who?: string; quote?: string; effects?: Effects; button?: string; auto?: number }
     | { kind: 'choice'; time?: string; text: string; options: Option[] }
-    | { kind: 'shop'; text: string; items: ShopItem[]; surprise: boolean; after: string; afterEffects?: Effects }
-    | { kind: 'plan' }
+    /** Every item is paid with one button, `all`. */
+    | { kind: 'shop'; text: string; items: ShopItem[]; all: string; surprise: boolean; after: string; afterEffects?: Effects }
     | { kind: 'vet' }
   )
 
@@ -73,21 +74,6 @@ export type Scene = {
   panel?: Panel
   onlyIf?: 'unvaccinated'
   steps: Step[]
-}
-
-/** The first-year plan made at First Sniff (src/data.ts PLAN, without the dropped payment plan). */
-export const PLAN = {
-  yearTotal: 2185,
-  monthly: 182,
-  lines: [
-    { item: 'Core vaccines, microchip, license', cost: 'done today' },
-    { item: 'Food and supplies', cost: '$95 a month' },
-    { item: 'Flea, tick and heartworm', cost: '$25 a month' },
-    { item: 'Spay at the partner clinic', cost: '$120' },
-    { item: 'Vaccine boosters', cost: '$60' },
-    { item: 'Check-up at one year', cost: '$85' },
-    { item: 'Emergency cushion', cost: '$40 a month' },
-  ],
 }
 
 /** The cushion saved by the crisis night (Dec to Feb), as in the prototype. */
@@ -125,8 +111,6 @@ export const TEN_ANSWERS = [
   ['Video', 'Watch for 48 hours, then decide.'],
 ] as const
 
-export const LIFETIME_GUESSES = ['About $3,000', 'About $8,000', '$20,000 or more'] as const
-
 const BATTERY_NIGHT = '{name} is chewing something on the floor. The TV remote is open. The battery is gone.'
 
 export const SCENES: Scene[] = [
@@ -144,10 +128,12 @@ export const SCENES: Scene[] = [
         text: 'You adopt {name}, a four-month-old beagle, and promise to do this right.',
         effects: { calm: 15 },
         button: 'Take {name} home',
+        auto: 3000,
       },
       {
         kind: 'shop',
-        text: '{name} needs everything tonight. Nobody told you what to buy or what it costs. Tap each thing to buy it.',
+        text: '{name} needs everything tonight, and nobody told you what to buy or what it costs.',
+        all: 'Buy everything',
         surprise: true,
         items: [
           { label: 'Food', cost: 40 },
@@ -180,16 +166,17 @@ export const SCENES: Scene[] = [
   {
     id: 'vaccines-alone',
     part: 'alone',
-    title: 'Vaccines or rent',
+    title: 'The booster',
     x: 1,
-    panel: { big: 'Month 1', small: 'Rent is due' },
+    panel: { big: 'Week 4', small: 'With {name} · the shelter folder' },
     steps: [
       {
         kind: 'choice',
-        text: 'The shelter papers say {name}\'s core vaccines are due. A clinic quotes $60 to $180, and rent is due this week.',
+        // Shelter dogs come home with their first shots and a chip; the booster after them is the one nobody reminds you about.
+        text: 'The shelter folder says {name}\'s booster was due last week. Nothing reminded you, and rent is due.',
         options: [
-          { label: 'Book them now', result: 'It takes one more appointment across town and about $120.', effects: { spend: 120, vaccinated: true, calm: -2 } },
-          { label: 'Wait a month or two', result: 'Money is tight this month. Most owners would understand.', effects: { vaccinated: false, calm: -5 } },
+          { label: 'Book it now', result: 'One more appointment across town, about $120.', effects: { spend: 120, vaccinated: true, calm: -2 } },
+          { label: 'Next month, rent first', result: 'Money is tight this month. Most owners would understand.', effects: { vaccinated: false, calm: -5 } },
         ],
       },
     ],
@@ -200,11 +187,11 @@ export const SCENES: Scene[] = [
     title: 'A scare',
     x: 2,
     onlyIf: 'unvaccinated',
-    panel: { big: 'Month 2', small: 'The emergency clinic', dark: true },
+    panel: { big: 'Month 2', small: 'With {name} · the emergency clinic', dark: true },
     steps: [
       {
         kind: 'scene',
-        text: '{name} is vomiting and won\'t eat. The emergency clinic says it is parvovirus, the deadly puppy virus the vaccines prevent. A hospital stay costs $1,500 to $5,000.',
+        text: '{name} is vomiting and won\'t eat. The emergency clinic says it is parvovirus, the deadly puppy virus the booster protects against. A hospital stay costs $1,500 to $5,000.',
         effects: { calm: -30, spend: 3000, surprise: true },
         mark: 2,
         button: 'Stay with {name}',
@@ -221,6 +208,7 @@ export const SCENES: Scene[] = [
     part: 'alone',
     title: 'The battery night',
     x: 3.5,
+    photo: 'battery-night.jpg',
     panel: { big: '9:04 p.m.', small: 'At home', dark: true },
     steps: [
       { kind: 'scene', time: 'Tue, Mar 3 · 9:04 p.m.', text: BATTERY_NIGHT, effects: { calm: -25 }, mark: 3.3, button: 'What do you do?' },
@@ -351,10 +339,9 @@ export const SCENES: Scene[] = [
         quote: 'Let\'s map out what {name}\'s first year will cost, so nothing surprises you.',
         effects: { people: ['ana'], stamp: 'first-sniff', vaccinated: true, calm: 5 },
       },
-      { kind: 'plan' },
       {
         kind: 'choice',
-        text: 'Ana makes you one promise: "We\'ll text you a week before every known cost." Your plan also holds $40 a month as an emergency cushion. Keep it?',
+        text: '{name}\'s first year comes to $2,185, about $182 a month, and Ana makes you one promise: "We\'ll text you a week before every known cost." The plan also holds $40 a month as an emergency cushion. Keep it?',
         options: [
           { label: 'Keep the cushion', result: 'It sits there, growing, in case something goes wrong.', effects: { cushion: true } },
           { label: 'Spend that $40 on other things', result: 'That works for now. If something goes wrong, the whole bill comes from your own pocket.', effects: { cushion: false } },
@@ -373,7 +360,7 @@ export const SCENES: Scene[] = [
         kind: 'scene',
         onlyIf: 'aloneUnvaccinated',
         time: 'Month 2',
-        text: 'There is no parvo scare this year, because the vaccines were done at First Sniff. They cost $60 to $180, and last time the hospital stay cost $1,500 to $5,000.',
+        text: 'There is no parvo scare this year, because a text reminded you of the booster. The vaccines cost $60 to $180, and last time the hospital stay cost $1,500 to $5,000.',
       },
       {
         kind: 'choice',
@@ -393,7 +380,8 @@ export const SCENES: Scene[] = [
       },
       {
         kind: 'shop',
-        text: 'The months go by, and the texts Ana promised arrive. Tap each one to pay it.',
+        text: 'The months go by, and the texts Ana promised arrive.',
+        all: 'Pay all three',
         surprise: false,
         items: [
           { label: 'Booster shot', cost: 30, text: 'Dec 12: {name}\'s booster is due Dec 19. $30, already in your plan.' },
@@ -410,6 +398,7 @@ export const SCENES: Scene[] = [
     part: 'pawpop',
     title: 'The battery night',
     x: 3.5,
+    photo: 'battery-night.jpg',
     panel: { big: '9:04 p.m.', small: 'At home', dark: true },
     steps: [
       // The same night still hurts with PawPop; the dip is shallower, not gone.

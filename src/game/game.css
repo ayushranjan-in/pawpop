@@ -177,6 +177,8 @@
 .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 16px; border: 2px dashed var(--taupe); background: #fff; font-weight: 600; font-size: 17px; }
 .shop-item b { font-family: Fredoka, sans-serif; font-size: 18px; color: var(--cocoa); }
 .shop-row.is-paid .shop-item { border-style: solid; border-color: var(--oat); background: var(--cream); }
+.auto-bar { display: block; height: 4px; margin: 14px 0 0; border-radius: 99px; background: var(--blush); transform-origin: left; animation: auto-fill linear both; }
+@keyframes auto-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .shop-row.is-paid .shop-item b { color: var(--muted); }
 
 /* Plan */

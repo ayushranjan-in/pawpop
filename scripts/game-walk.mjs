@@ -1,6 +1,6 @@
 // Plays the PawPop game ("a dog's first year, twice") from the splash to the end screen at phone width, through the
 // Brave browser (never Playwright's bundled Chromium), and screenshots every step. It takes the branch where the
-// vaccines wait in part 1, so the parvo scene and its part 2 callback are both played. Fails on any page error,
+// booster waits in part 1, so the parvo scene and its part 2 callback are both played. Fails on any page error,
 // failed request, or a step it cannot find. Usage: node scripts/game-walk.mjs [base url]
 // Output goes to snapshots/game/ (snapshots/ is gitignored).
 import { chromium } from 'playwright-core'
@@ -41,8 +41,8 @@ const ask = async () => {
   await page.locator('.option-ask').first().waitFor({ timeout: 4000 })
   await page.locator('.option-ask').first().click()
 }
-const pay = async (items) => {
-  for (const item of items) await page.locator('.shop-item', { hasText: item }).click()
+const payAll = async (label) => {
+  await click(label)
 }
 
 await page.goto(base + '#/play')
@@ -52,21 +52,21 @@ await shot('splash')
 await click('Start')
 await click('Luna')
 await shot('start')
-await click('About $8,000')
+await click("Start Luna's year")
 await shot('alone-path')
 await click('Start the year')
 
-// Part 1: on your own
+// Part 1: on your own. Adoption day moves on by itself after 3 seconds.
 await shot('alone-adoption')
-await click('Take Luna home')
-await pay(['Food', 'Crate', 'Bed', 'Leash and harness', 'Toys'])
+await payAll('Buy everything')
 await shot('alone-day-one')
 await click('Continue')
 await shot('alone-normal')
 await ask()
 await shot('alone-ten-answers')
 await click('Continue')
-await click('Wait a month or two')
+await shot('alone-booster')
+await click('Next month, rent first')
 await click('Continue')
 await shot('alone-parvo')
 await click('Stay with Luna')
@@ -98,8 +98,6 @@ await click('Continue')
 await click('Go to First Sniff')
 await shot('pawpop-first-sniff')
 await click('Continue')
-await shot('pawpop-plan')
-await click('Continue')
 await click('Keep the cushion')
 await click('Continue')
 await shot('pawpop-no-parvo')
@@ -107,7 +105,7 @@ await click('Continue')
 await ask()
 await shot('pawpop-ask-people')
 await click('Continue')
-await pay(['Booster shot', 'Spay', 'Flea, tick and heartworm'])
+await payAll('Pay all three')
 await shot('pawpop-heads-up-texts')
 await click('Continue')
 await shot('pawpop-battery-night')

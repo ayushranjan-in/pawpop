@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { OwnerApp, type OwnerTab } from './OwnerApp'
 import { Host, PartnerView, SecondLookQueue, VetTech } from './Staff'
 import { addDays, advanceDays, dogOf, fmtDay, resetDemo, setClock, upcomingPopUps, useDb, you } from './store'
+import { setDemoOn, startDirector, useDemo } from './demo'
 import './app.css'
 
 // The PawPop system, as a development build: one service, five views on one shared store (src/app/store.ts).
@@ -40,6 +41,9 @@ export function System() {
     }
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+  const demo = useDemo()
+  // Demo mode plays the whole service in a loop; turning it off stops the loop.
+  useEffect(() => (demo.on ? startDirector() : undefined), [demo.on])
   const me = you(db)
   const dog = dogOf(db, me)
   const next = upcomingPopUps(db)[0]
@@ -47,26 +51,36 @@ export function System() {
     window.location.hash = v === 'owner' ? '/app/owner/home' : `/app/${v}`
   }
   return (
-    <div className={`system view-${route.view}`}>
+    <div className={`system view-${route.view} ${demo.on ? 'is-demo' : ''}`}>
       <div className="demo-bar" role="toolbar" aria-label="Demo controls">
         <span className="demo-tag">Development build · example data</span>
         <a className="demo-game" href="#/play">Play the game ›</a>
+        <button className={`demo-toggle ${demo.on ? 'is-on' : ''}`} onClick={() => setDemoOn(!demo.on)} aria-pressed={demo.on}>
+          {demo.on ? 'Demo playing · tap to use the app yourself' : 'Play the demo'}
+        </button>
         <div className="demo-views">
           {VIEWS.map((v) => (
-            <button key={v.id} className={route.view === v.id ? 'is-on' : ''} onClick={() => switchTo(v.id)} title={v.who}>{v.label}</button>
+            <button key={v.id} className={route.view === v.id ? 'is-on' : ''} onClick={() => switchTo(v.id)} title={v.who} disabled={demo.on}>{v.label}</button>
           ))}
         </div>
-        <div className="demo-clock">
+        {demo.on && demo.caption && (
+          <div className="demo-caption" key={demo.beat} aria-live="polite">
+            <span className="demo-role">{demo.role}</span>
+            <span className="demo-text">{demo.caption}</span>
+            <span className="demo-count">{demo.beat} / {demo.total}</span>
+          </div>
+        )}
+        {!demo.on && <div className="demo-clock">
           <span className="demo-now">{fmtDay(db.now)}</span>
           <button onClick={() => advanceDays(1)}>+1 day</button>
           <button onClick={() => advanceDays(7)}>+1 week</button>
           <button onClick={() => advanceDays(30)}>+1 month</button>
           {next && <button onClick={() => setClock(`${next.date}T${next.start}`)}>To the next pop-up</button>}
           {dog?.adoptedOn && <button onClick={() => setClock(`${addDays(dog.adoptedOn ?? '', 340)}T09:00`)}>To the first birthday</button>}
-          <button className="demo-reset" onClick={() => { if (window.confirm('Reset the demo to its example data? Everything added in this browser is cleared.')) { resetDemo(); window.location.hash = '/app/owner/home' } }}>Reset demo</button>
-        </div>
+          <button className="demo-reset" onClick={() => { if (window.confirm('Reset the app to its example data? Everything added in this browser is cleared.')) { resetDemo(); window.location.hash = '/app/owner/home' } }}>Reset</button>
+        </div>}
       </div>
-      <div className={`system-stage stage-${route.view}`}>
+      <div className={`system-stage stage-${route.view}`} key={demo.on ? `beat-${demo.beat}` : 'live'}>
         {route.view === 'owner' && <OwnerApp tab={route.tab} />}
         {route.view === 'vettech' && <VetTech />}
         {route.view === 'vet' && <SecondLookQueue />}

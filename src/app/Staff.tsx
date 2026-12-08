@@ -30,6 +30,7 @@ import {
   type SecondLook,
 } from './store'
 import { Card, Empty, Field, Kicker, Pill } from './ui'
+import { useDemo } from './demo'
 
 // The people behind the service, each with their own screen on the same shared data: Ana at First Sniff,
 // Dr. Lee giving second looks, the PawPop host running the pop-up, and a partner at a labeled table.
@@ -56,9 +57,10 @@ export function VetTech() {
   const db = useDb()
   const [popUpId, setPopUpId] = useState(() => defaultPopUp(db))
   const [open, setOpen] = useState<string | null>(null)
+  const demo = useDemo()
   const p = db.popUps.find((x) => x.id === popUpId)
   const visits = bookingsAt(db, popUpId).filter((b) => b.kind !== 'visit').sort((a, b) => (a.slot ?? '').localeCompare(b.slot ?? ''))
-  const current = visits.find((b) => b.id === open)
+  const current = visits.find((b) => b.id === (demo.on ? demo.bookingId : open))
   return (
     <div className="staff">
       <header className="st-head">
@@ -96,7 +98,9 @@ const CARE = ['Core vaccines', 'Microchip', 'Dog license'] as const
 function FirstSniffVisit({ db, b, p }: { db: Db; b: Booking; p: PopUp }) {
   const o = ownerOf(db, b)
   const dog = dogOf(db, o)
-  const [done, setDone] = useState<string[]>([])
+  const demo = useDemo()
+  // In demo mode the care is shown as done, so the beat shows the finished visit and its total.
+  const [done, setDone] = useState<string[]>(() => (demo.on ? [...CARE] : []))
   const [items, setItems] = useState<PlanItem[]>(() => planTemplate(p.date, dog?.adoptedOn ?? null))
   const [note, setNote] = useState('')
   const header = <h2>{dog?.name} <small>{dog?.breed} · adopted {dog?.adoptedOn ? fmtShort(dog.adoptedOn) : ''} from {dog?.from} · with {o?.first}</small></h2>
@@ -185,8 +189,9 @@ function BirthdayVisit({ db, b }: { db: Db; b: Booking }) {
 export function SecondLookQueue() {
   const db = useDb()
   const [open, setOpen] = useState<string | null>(null)
+  const demo = useDemo()
   const list = [...db.secondLooks].sort((a, b) => (a.status === b.status ? b.createdAt.localeCompare(a.createdAt) : a.status === 'open' ? -1 : 1))
-  const s = list.find((x) => x.id === open)
+  const s = list.find((x) => x.id === (demo.on ? demo.secondLookId : open))
   return (
     <div className="staff">
       <header className="st-head">
@@ -217,8 +222,11 @@ export function SecondLookQueue() {
 const EMPTY_ANSWER: Answer = { fits: 'fits', prices: 'normal', firstStep: null, questions: [], text: '' }
 
 function SecondLookCase({ s }: { s: SecondLook }) {
-  const [a, setA] = useState<Answer>(EMPTY_ANSWER)
-  const [questions, setQuestions] = useState('')
+  const demo = useDemo()
+  // In demo mode the reply starts as this case's example, so the beat shows Dr. Lee's finished second look.
+  const start = demo.on && s.sample ? s.sample : EMPTY_ANSWER
+  const [a, setA] = useState<Answer>(start)
+  const [questions, setQuestions] = useState(start.questions.join('\n'))
   const done = s.status === 'answered' ? s.answer : null
   return (
     <div className="st-visit">

@@ -47,6 +47,18 @@
   .st-tally-month { font-size: 16px; }
 }
 .demo-now { white-space: nowrap; }
+.demo-toggle { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--blush) !important; background: transparent !important; color: var(--blush) !important; font-weight: 700; white-space: nowrap; }
+.demo-toggle.is-on { background: var(--blush) !important; color: var(--ink) !important; }
+.demo-bar button:disabled { opacity: 1; }
+.demo-caption { flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #3a2e26; animation: demo-in 0.35s ease both; }
+.demo-role { flex: none; padding: 3px 10px; border-radius: 99px; background: var(--cream); color: var(--cocoa); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.demo-text { flex: 1; font-size: 15px; font-weight: 600; color: #fff; line-height: 1.35; }
+.demo-count { flex: none; font-size: 12px; color: var(--taupe); }
+.system.is-demo .system-stage { animation: demo-in 0.45s ease both; }
+.system.is-demo .system-stage * { pointer-events: none; }
+@keyframes demo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .demo-text { font-size: 13px; } .demo-toggle { padding: 4px 10px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .demo-caption, .system.is-demo .system-stage { animation: none; } }
 .demo-game { padding: 5px 12px; border-radius: 99px; background: var(--cream); color: var(--cocoa); font-weight: 700; text-decoration: none; white-space: nowrap; }
 @media (max-width: 480px) { .demo-game { align-self: flex-start; padding: 4px 10px; font-size: 12px; } }
 .st-plan-wrap { overflow-x: auto; }

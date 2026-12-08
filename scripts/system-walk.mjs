@@ -1,7 +1,7 @@
 // Walks the PawPop system across its views in Brave (never Playwright's bundled Chromium) and screenshots each
 // step: a new owner joins and books First Sniff; Ana's console (a second window of the same browser) sees the
 // booking live; Ana hands over the plan and the owner sees it; the demo clock delivers the heads-up texts; the owner
-// asks for a second look, Dr. Lee answers, the owner sees it; a partner quote goes and comes back; "Reset demo"
+// asks for a second look, Dr. Lee answers, the owner sees it; a partner quote goes and comes back; "Reset"
 // brings back the example data. Fails on any page error, failed request or missing step.
 // Usage: node scripts/system-walk.mjs [base url]. Output: snapshots/system/ (snapshots/ is gitignored).
 import { chromium } from 'playwright-core'
@@ -45,7 +45,7 @@ const btn = (p, name) => p.getByRole('button', { name, exact: false }).first()
 /** Waits up to 4 seconds for a locator to appear; fails with `msg` if it never does. */
 const expect = async (locator, msg) => {
   try {
-    await locator.first().waitFor({ timeout: 4000 })
+    await locator.first().waitFor({ timeout: 12000 })
   } catch {
     fail(msg)
   }
@@ -61,9 +61,20 @@ await expect(page.locator('.demo-bar'), 'the plain address does not open the Paw
 if (await page.getByText(/Maya|Miso/).count()) fail('the plain address still shows Maya or Miso')
 await expect(page.locator('a.demo-game[href="#/play"]'), 'the system has no visible way into the game')
 
-// A clean start: no saved data in this browser.
+// Demo mode is on by default: the loop reaches Ana's console with its live total and Dr. Lee's second look.
+await expect(page.locator('.demo-caption'), 'demo mode is not playing on a first visit')
+await expect(page.locator('.demo-role', { hasText: 'Vet tech' }), 'the demo never reaches the vet tech')
+await expect(page.locator('.st-tally-total'), "the demo does not show Ana's plan total")
+await shot(page, 'demo-vettech')
+await page.locator('.demo-role', { hasText: 'Independent vet' }).waitFor({ timeout: 15000 })
+await expect(page.locator('.st-record'), "the demo does not show the dog's record to Dr. Lee")
+await shot(page, 'demo-vet')
+await page.locator('.demo-toggle').click()
+await expect(page.getByText("I'm thinking about getting a dog"), 'turning the demo off does not reset to the join screen')
+
+// A clean start: no saved data in this browser, demo mode off.
 await page.goto(base + '#/app/owner/home')
-await page.evaluate(() => localStorage.clear())
+await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pawpop-demo-mode', 'off') })
 await page.reload()
 await page.waitForLoadState('networkidle')
 await shot(page, 'owner-join')
@@ -165,8 +176,8 @@ await view(page, 'Owner')
 await page.locator('.o-bell').click()
 await expect(page.locator('.o-sms-partner'), 'the partner quote did not reach the owner')
 
-// 7. Reset demo brings back the example data.
-await btn(page, 'Reset demo').click()
+// 7. Reset brings back the example data.
+await btn(page, 'Reset').click()
 await page.waitForTimeout(300)
 await expect(page.getByText("I'm thinking about getting a dog"), 'reset did not bring back the join screen')
 await view(page, 'Vet tech')

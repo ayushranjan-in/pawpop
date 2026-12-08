@@ -441,6 +441,27 @@ export function requestSecondLook(input: Omit<SecondLook, 'id' | 'createdAt' | '
   }))
 }
 
+/** The battery night from the board and the game, as an example second-look request with its own example reply. */
+export const BATTERY_EXAMPLE: Omit<SecondLook, 'id' | 'ownerId' | 'createdAt' | 'status' | 'record' | 'answer' | 'dogName'> = {
+  clinic: 'Partner clinic, Amsterdam Ave',
+  problem: 'Swallowed a battery from the TV remote about 40 minutes ago.',
+  findings: 'X-ray: one coin battery, about 20 mm, still in the stomach. Bright and alert, no vomiting so far.',
+  files: ['Abdominal X-ray, 2 views', "Tonight's exam notes"],
+  options: [
+    { id: 'A', what: 'Remove it with a scope', price: 1400, note: 'No surgery, home tonight' },
+    { id: 'B', what: 'Surgery, one night', price: 2900, note: "If the scope can't reach it" },
+    { id: 'C', what: 'Fluids, X-ray again in 12 hours', price: 450, note: 'Only if it can pass safely' },
+  ],
+  note: 'Is the scope the right first step, or can we wait?',
+  sample: {
+    fits: 'fits',
+    prices: 'normal',
+    firstStep: 'A',
+    questions: ["If the scope can't reach it, do you go straight to surgery tonight?", 'Will you check the stomach lining once the battery is out?'],
+    text: "The battery is still in the stomach, where a scope can reach it, and surgery only makes sense if the scope fails. A battery can burn the stomach lining, so waiting isn't safe.",
+  },
+}
+
 export const PRICE_WORDS: Record<Answer['prices'], string> = { normal: 'normal for New York', high: 'high for New York', low: 'low for New York' }
 
 export function answerSecondLook(id: Id, answer: Answer, by: string) {
